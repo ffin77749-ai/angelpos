@@ -1,0 +1,119 @@
+{
+  "name": "angel-pos-restaurant-beta",
+  "private": true,
+  "version": "1.0.29",
+  "type": "module",
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "dev": "vite",
+    "build:web": "vite build",
+    "dev-electron": "concurrently \"npm run dev\" \"wait-on http://localhost:5173 && electron .\"",
+    "build": "set VITE_BUILD_MODE=retail && npm run bump && tsc && vite build && npm run build-electron",
+    "build-electron": "tsc -p backend/tsconfig.json && tsc -p electron/tsconfig.json && tsc -p electron/tsconfig.preload.json && electron-builder",
+    "build-restaurant": "set VITE_BUILD_MODE=restaurant && npm run bump && tsc && vite build && npm run build-electron",
+    "preview": "vite preview",
+    "backend:build": "tsc -p backend/tsconfig.json",
+    "backend:dev": "node --loader ts-node/esm backend/server.ts",
+    "backend:start": "node backend/dist/server.js",
+    "dev:all": "concurrently \"npm run dev\" \"npm run backend:dev\"",
+    "bump": "npm version patch --no-git-tag-version",
+    "test:unit": "tsx tests/unit/points_reset.test.ts",
+    "test:backfill": "tsx tests/unit/backfill_audit.test.ts",
+    "test:e2e": "playwright test --update-snapshots",
+    "android:add": "npx cap add android",
+    "android:sync": "npx cap sync android",
+    "apk:retail:debug": "set VITE_BUILD_MODE=retail && set CAP_APP_NAME=Angel POS Retail && set CAP_APP_ID=com.angelpos.retail && set CAP_APP_VERSION=1.3.2 && npm run build:web && npx cap sync android && cd android && gradlew.bat assembleDebug",
+    "apk:restaurant:debug": "set VITE_BUILD_MODE=restaurant && set CAP_APP_NAME=Angel POS Restaurant (Beta) && set CAP_APP_ID=com.angelpos.restaurantbeta && set CAP_APP_VERSION=1.0.0 && npm run build:web && npx cap sync android && cd android && gradlew.bat assembleDebug",
+    "apk:retail:release": "set VITE_BUILD_MODE=retail && set CAP_APP_NAME=Angel POS Retail && set CAP_APP_ID=com.angelpos.retail && set CAP_APP_VERSION=1.3.2 && set STORE_FILE=d:\\app\\.keys\\angel-pos.jks && set STORE_PASSWORD=changeit123 && set KEY_ALIAS=angelpos && set KEY_PASSWORD=changeit123 && npm run build:web && npx cap sync android && cd android && gradlew.bat assembleRelease && powershell -NoProfile -Command \"New-Item -ItemType Directory -Force -Path d:\\app\\android\\release-artifacts | Out-Null; Copy-Item d:\\app\\android\\app\\build\\outputs\\apk\\release\\app-release.apk d:\\app\\android\\release-artifacts\\AngelPOS-Retail-v$env:CAP_APP_VERSION-release.apk\"",
+    "apk:restaurant:release": "set VITE_BUILD_MODE=restaurant && set CAP_APP_NAME=Angel POS Restaurant (Beta) && set CAP_APP_ID=com.angelpos.restaurantbeta && set CAP_APP_VERSION=1.0.0 && set STORE_FILE=d:\\app\\.keys\\angel-pos.jks && set STORE_PASSWORD=changeit123 && set KEY_ALIAS=angelpos && set KEY_PASSWORD=changeit123 && npm run build:web && npx cap sync android && cd android && gradlew.bat assembleRelease && powershell -NoProfile -Command \"New-Item -ItemType Directory -Force -Path d:\\app\\android\\release-artifacts | Out-Null; Copy-Item d:\\app\\android\\app\\build\\outputs\\apk\\release\\app-release.apk d:\\app\\android\\release-artifacts\\AngelPOS-RestaurantBeta-v$env:CAP_APP_VERSION-release.apk\"",
+    "aab:retail:release": "set VITE_BUILD_MODE=retail && set CAP_APP_NAME=Angel POS Retail && set CAP_APP_ID=com.angelpos.retail && set CAP_APP_VERSION=1.3.2 && set STORE_FILE=d:\\app\\.keys\\angel-pos.jks && set STORE_PASSWORD=changeit123 && set KEY_ALIAS=angelpos && set KEY_PASSWORD=changeit123 && npm run build:web && npx cap sync android && cd android && gradlew.bat bundleRelease && powershell -NoProfile -Command \"New-Item -ItemType Directory -Force -Path d:\\app\\android\\release-artifacts | Out-Null; Copy-Item d:\\app\\android\\app\\build\\outputs\\bundle\\release\\app-release.aab d:\\app\\android\\release-artifacts\\AngelPOS-Retail-v$env:CAP_APP_VERSION-release.aab\"",
+    "aab:restaurant:release": "set VITE_BUILD_MODE=restaurant && set CAP_APP_NAME=Angel POS Restaurant (Beta) && set CAP_APP_ID=com.angelpos.restaurantbeta && set CAP_APP_VERSION=1.0.0 && set STORE_FILE=d:\\app\\.keys\\angel-pos.jks && set STORE_PASSWORD=changeit123 && set KEY_ALIAS=angelpos && set KEY_PASSWORD=changeit123 && npm run build:web && npx cap sync android && cd android && gradlew.bat bundleRelease && powershell -NoProfile -Command \"New-Item -ItemType Directory -Force -Path d:\\app\\android\\release-artifacts | Out-Null; Copy-Item d:\\app\\android\\app\\build\\outputs\\bundle\\release\\app-release.aab d:\\app\\android\\release-artifacts\\AngelPOS-RestaurantBeta-v$env:CAP_APP_VERSION-release.aab\"",
+    "ci:retail:release": "npm run build:web && npx cap sync android && cd android && gradlew.bat assembleRelease && gradlew.bat bundleRelease",
+    "ci:restaurant:release": "npm run build:web && npx cap sync android && cd android && gradlew.bat assembleRelease && gradlew.bat bundleRelease"
+    ,
+    "smoke:host": "node tools/run_smoke_host.js"
+  },
+  "dependencies": {
+    "@capacitor/android": "^5.7.4",
+    "@capacitor/core": "^5.7.4",
+    "@supabase/supabase-js": "^2.39.0",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "html5-qrcode": "^2.3.8",
+    "lodash": "^4.17.21",
+    "lucide-react": "^0.344.0",
+    "pg": "^8.16.3",
+    "qrcode": "^1.5.4",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "uuid": "^13.0.0",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^5.7.4",
+    "@playwright/test": "^1.57.0",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.5",
+    "@types/node": "^24.10.1",
+    "@types/pg": "^8.15.6",
+    "@types/react": "^18.2.64",
+    "@types/react-dom": "^18.2.21",
+    "@vitejs/plugin-react": "^4.2.1",
+    "autoprefixer": "^10.4.22",
+    "concurrently": "^8.2.2",
+    "electron": "^39.2.3",
+    "electron-builder": "^26.0.12",
+    "electron-is-dev": "^3.0.1",
+    "playwright": "^1.57.0",
+    "png-to-ico": "^2.1.8",
+    "postcss": "^8.5.6",
+    "sharp": "^0.34.5",
+    "tailwindcss": "^3.4.18",
+    "ts-node": "^10.9.2",
+    "tsx": "^4.21.0",
+    "typescript": "^5.2.2",
+    "vite": "^5.1.4",
+    "wait-on": "^7.2.0"
+  },
+  "build": {
+    "appId": "com.angelpos.retail",
+    "productName": "Angel POS Retail",
+    "copyright": "© 2025 darkeyndyel",
+    "directories": {
+      "buildResources": "assets",
+      "output": "release"
+    },
+    "files": [
+      "dist",
+      "dist-electron",
+      "backend/dist",
+      "package.json"
+    ],
+    "asar": false,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "signAndEditExecutable": false,
+      "artifactName": "${productName}-v${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "include": "assets/installer.nsh"
+    },
+    "forceCodeSigning": false
+  },
+  "description": "Angel POS System — Made by darkeyndyel",
+  "author": "darkeyndyel"
+}
